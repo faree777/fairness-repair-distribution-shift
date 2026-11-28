@@ -4,21 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What a Marginal Fairness Repair Leaves Behind · Research Projects</title>
-<meta name="description" content="Research project: What a Marginal Fairness Repair Leaves Behind">
-<link rel="stylesheet" href="../assets/style.css">
+<meta name="description" content="Intersections, distribution shift, and why the in-sample number lies.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/demo.css">
 </head>
 <body style="--accent:var(--ink-a)">
 <div class="topbar"><div class="topbar-inner">
   <a class="back" href="../">← All projects</a>
   <nav></nav>
 </div></div>
+
 <div class="container hero">
-  <p class="kicker">Project 07</p>
   <h1>What a Marginal Fairness Repair Leaves Behind</h1>
   <p class="lede">Intersections, distribution shift, and why the in-sample number lies.</p>
-  
   <div class="downloads"><a class="dl-btn" href="report.pdf">Full report (PDF)</a><a class="dl-btn" href="architecture.pdf">Architecture diagram (PDF)</a><a class="dl-btn" href="README.md">Raw README (Markdown)</a></div>
-</div><div class="container content"><p>A fairness repair is fitted and audited on one protected attribute, because that is the attribute compliance names. People belong to intersections of several. This measures the distance between what the audit reports and what the worst-off subgroup actually experiences, then measures what it costs to close it.</p>
+</div>
+
+<div class="container">
+  <div id="demo"><div class="boot"><span class="dot"></span><span>Starting
+    Python in your browser &hellip;</span></div></div>
+  <p class="demo-note">Everything above runs locally in this tab, on the
+    project's own <code>experiment.py</code> &mdash; no server, and nothing
+    precomputed. The first visit downloads a Python runtime, so give it a
+    moment.</p>
+
+  <details class="more">
+    <summary>Full write-up, result figures and method</summary>
+    <div class="container content"><p>A fairness repair is fitted and audited on one protected attribute, because that is the attribute compliance names. People belong to intersections of several. This measures the distance between what the audit reports and what the worst-off subgroup actually experiences, then measures what it costs to close it.</p>
 <p><img src="architecture.png" alt="Architecture diagram" loading="lazy"></p>
 <h3 id="what-it-found">What it found</h3>
 <p><strong>The audit reads near-zero while the intersections stay severe.</strong> A standard post-processing repair fitted on <code>sex</code> only, UCI Adult:</p>
@@ -44,8 +56,23 @@ python experiment_real.py                      # real-data arm</code></pre>
 <div class="table-wrap"><table><thead><tr><th>script</th><th>runtime</th><th>outputs</th></tr></thead><tbody><tr><td><code>experiment.py</code></td><td>~45 s</td><td><code>results.json</code>, <code>figure_shift.png</code></td></tr><tr><td><code>experiment_intersectional.py</code></td><td>~2 min</td><td><code>results_intersectional.json</code>, <code>figure_intersectional.png</code></td></tr><tr><td><code>experiment_intersectional_repair.py</code></td><td>~3 min</td><td><code>results_intersectional_repair.json</code>, <code>figure_intersectional_repair.png</code></td></tr><tr><td><code>experiment_concept.py</code></td><td>~2 min</td><td><code>results_concept.json</code>, <code>figure_concept.png</code></td></tr><tr><td><code>experiment_real.py</code></td><td>~90 s</td><td><code>results_real.json</code>, <code>figure_real_shift.png</code></td></tr></tbody></table></div>
 <p>CPU only. UCI Adult downloads once, about 5 MB, and is cached.</p>
 <h3 id="full-write-up">Full write-up</h3>
-<p>The complete report, with the full intersection table, the shift sweep and the out-of-sample analysis, is in <strong><a href="report.pdf">report.pdf</a></strong>. The architecture diagram is also available as <a href="architecture.pdf">architecture.pdf</a>. The report’s closing section states the limitations of every result in full.</p><h2 id="result-figures">Result figures</h2><p>Plots produced by the experiment scripts in this folder, referenced from the full report.</p><div class="figs"><figure class="fig-card"><img src="figure_concept.png" alt="Concept" loading="lazy"><figcaption>Concept</figcaption></figure><figure class="fig-card"><img src="figure_intersectional.png" alt="Intersectional" loading="lazy"><figcaption>Intersectional</figcaption></figure><figure class="fig-card"><img src="figure_intersectional_repair.png" alt="Intersectional repair" loading="lazy"><figcaption>Intersectional repair</figcaption></figure><figure class="fig-card"><img src="figure_real_shift.png" alt="Real shift" loading="lazy"><figcaption>Real shift</figcaption></figure><figure class="fig-card"><img src="figure_shift.png" alt="Shift" loading="lazy"><figcaption>Shift</figcaption></figure></div></div><footer><div class="container">
+<p>The complete report, with the full intersection table, the shift sweep and the out-of-sample analysis, is in <strong><a href="report.pdf">report.pdf</a></strong>. The architecture diagram is also available as <a href="architecture.pdf">architecture.pdf</a>. The report’s closing section states the limitations of every result in full.</p><h2 id="result-figures">Result figures</h2><p>Plots produced by the experiment scripts in this folder, referenced from the full report.</p><div class="figs"><figure class="fig-card"><img src="figure_concept.png" alt="Concept" loading="lazy"><figcaption>Concept</figcaption></figure><figure class="fig-card"><img src="figure_intersectional.png" alt="Intersectional" loading="lazy"><figcaption>Intersectional</figcaption></figure><figure class="fig-card"><img src="figure_intersectional_repair.png" alt="Intersectional repair" loading="lazy"><figcaption>Intersectional repair</figcaption></figure><figure class="fig-card"><img src="figure_real_shift.png" alt="Real shift" loading="lazy"><figcaption>Real shift</figcaption></figure><figure class="fig-card"><img src="figure_shift.png" alt="Shift" loading="lazy"><figcaption>Shift</figcaption></figure></div></div>
+  </details>
+</div>
+
+<footer><div class="container">
   Nine research projects &middot; built as static pages from each project's README.
 </div></footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.0/full/pyodide.js"></script>
+<script src="assets/demo.js"></script>
+<script>
+  startDemo({
+    target: "demo",
+    packages: ["numpy", "matplotlib", "scikit-learn"],
+    files: ["demo_kit.py", "demo_core.py", "experiment.py"],
+    binaries: []
+  });
+</script>
 </body>
 </html>

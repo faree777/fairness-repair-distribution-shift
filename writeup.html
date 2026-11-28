@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a Marginal Fairness Repair Leaves Behind · Research Projects</title>
+<meta name="description" content="Research project: What a Marginal Fairness Repair Leaves Behind">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body style="--accent:var(--ink-a)">
+<div class="topbar"><div class="topbar-inner">
+  <a class="back" href="../">← All projects</a>
+  <nav></nav>
+</div></div>
+<div class="container hero">
+  <h1>What a Marginal Fairness Repair Leaves Behind</h1>
+  <p class="lede">Intersections, distribution shift, and why the in-sample number lies.</p>
+  
+  <div class="downloads"><a class="dl-btn" href="report.pdf">Full report (PDF)</a><a class="dl-btn" href="architecture.pdf">Architecture diagram (PDF)</a><a class="dl-btn" href="README.md">Raw README (Markdown)</a></div>
+</div><div class="container content"><p>A fairness repair is fitted and audited on one protected attribute, because that is the attribute compliance names. People belong to intersections of several. This measures the distance between what the audit reports and what the worst-off subgroup actually experiences, then measures what it costs to close it.</p>
+<p><img src="architecture.png" alt="Architecture diagram" loading="lazy"></p>
+<h3 id="what-it-found">What it found</h3>
+<p><strong>The audit reads near-zero while the intersections stay severe.</strong> A standard post-processing repair fitted on <code>sex</code> only, UCI Adult:</p>
+<div class="table-wrap"><table><thead><tr><th>group definition</th><th>gap before</th><th>gap after</th></tr></thead><tbody><tr><td><strong>sex (audited)</strong></td><td>0.1912</td><td><strong>0.0006</strong></td></tr><tr><td>race (not audited)</td><td>0.1418</td><td>0.1165</td></tr><tr><td>sex × race</td><td>0.2554</td><td>0.1552</td></tr><tr><td><strong>sex × race × age</strong></td><td>0.5589</td><td><strong>0.3487</strong></td></tr></tbody></table></div>
+<p>That is a <strong>553×</strong> gap between the number the audit reports and the number the deepest intersection lives with. The repair is not failing: it is succeeding at exactly the thing it was asked to do, and the thing it was asked to do is not the thing anyone cares about.</p>
+<p><strong>Repairing at the intersections works, and the obvious objection is right too.</strong> The objection is that intersections are small, so per-cell thresholds will overfit. Both effects are real and both were measured. On held-out data over five seeds, intersectional thresholds cut the deepest intersection from <strong>0.4705 to 0.2636</strong> with disjoint intervals, at a cost of <strong>0.0352</strong> accuracy. So the 553× gap is a choice of granularity, not a law. The residual is still <strong>33×</strong> the audited gap.</p>
+<p><strong>The repair fits far better than it generalises.</strong> In-sample the deepest intersection reads <strong>0.0214</strong>; held out it is <strong>0.2636</strong>, a <strong>12.3×</strong> inflation. The inflation is concentrated in small cells, with mean error <strong>0.0720</strong> in cells under 200 rows against <strong>0.0213</strong> above, and <code>corr(log n, error) = −0.385</code>.</p>
+<p>The practical consequence is a reporting rule: <strong>any per-cell fairness repair must be reported out of sample</strong>, because quantile matching guarantees the in-sample number by construction. An in-sample intersectional fairness number is not evidence of anything.</p>
+<p><img src="figure_intersectional.png" alt="Intersectional gaps before and after repair" loading="lazy"></p>
+<h3 id="the-distribution-shift-arm">The distribution-shift arm</h3>
+<p>The companion strand asks whether a repair survives the data moving under it. It does not: the fairness gap decays sharply under shift, and the decay is strongly asymmetric. Isolating <em>which</em> shifts break a repair, by contrasting against a symmetric shift the synthetic arm can construct and the real arm cannot, gives a diagnosis rather than just a warning. A blanket robustness approach is also measured and comes out costly, around a 10× penalty on shift types that were harmless to begin with, which is the argument for targeting rather than armouring everything.</p>
+<h3 id="scope">Scope</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th></th></tr></thead><tbody><tr><td><strong>data</strong></td><td><strong>UCI Adult</strong>, 48,842 rows, 87 features</td></tr><tr><td><strong>groups</strong></td><td><code>sex</code>, <code>race</code>, four age bands, giving 40 intersectional cells of size 3 to 11,449</td></tr><tr><td><strong>model</strong></td><td>logistic regression with threshold post-processing</td></tr><tr><td><strong>metric</strong></td><td>demographic parity, the positive-rate gap, only</td></tr><tr><td><strong>replication</strong></td><td>5 seeds, 40% held out, 95% CIs</td></tr><tr><td><strong>shows</strong></td><td>marginal repairs leave intersections broken, and repairing deeper works but generalises poorly</td></tr><tr><td><strong>does not show</strong></td><td>equalised odds or calibration, more than three attributes, or whether pooling and shrinkage recover the in-sample performance</td></tr></tbody></table></div>
+<h3 id="honest-positioning">Honest positioning</h3>
+<p>The headline phenomenon is known. Robust and target-aware post-processing already exist, and work such as <a href="https://arxiv.org/pdf/2309.11682" target="_blank" rel="noopener">Dr. FERMI</a> reports that post-processing fixes often fail to transfer across US states. What this adds is narrow and worth stating plainly: a magnitude on real census data with the fitting protocol stated explicitly, the group-asymmetry diagnosis that isolates which shifts do the damage, and a negative result on blanket robustness. That is a careful reproduction with one new diagnostic angle. It is not a new method.</p>
+<h3 id="running-it">Running it</h3>
+<pre><code>pip install -r requirements.txt
+python experiment.py                           # fairness under distribution shift
+python experiment_intersectional.py            # what a marginal repair leaves behind
+python experiment_intersectional_repair.py     # repairing at the intersections
+python experiment_concept.py                   # concept shift arm
+python experiment_real.py                      # real-data arm</code></pre>
+<div class="table-wrap"><table><thead><tr><th>script</th><th>runtime</th><th>outputs</th></tr></thead><tbody><tr><td><code>experiment.py</code></td><td>~45 s</td><td><code>results.json</code>, <code>figure_shift.png</code></td></tr><tr><td><code>experiment_intersectional.py</code></td><td>~2 min</td><td><code>results_intersectional.json</code>, <code>figure_intersectional.png</code></td></tr><tr><td><code>experiment_intersectional_repair.py</code></td><td>~3 min</td><td><code>results_intersectional_repair.json</code>, <code>figure_intersectional_repair.png</code></td></tr><tr><td><code>experiment_concept.py</code></td><td>~2 min</td><td><code>results_concept.json</code>, <code>figure_concept.png</code></td></tr><tr><td><code>experiment_real.py</code></td><td>~90 s</td><td><code>results_real.json</code>, <code>figure_real_shift.png</code></td></tr></tbody></table></div>
+<p>CPU only. UCI Adult downloads once, about 5 MB, and is cached.</p>
+<h3 id="full-write-up">Full write-up</h3>
+<p>The complete report, with the full intersection table, the shift sweep and the out-of-sample analysis, is in <strong><a href="report.pdf">report.pdf</a></strong>. The architecture diagram is also available as <a href="architecture.pdf">architecture.pdf</a>. The report’s closing section states the limitations of every result in full.</p><h2 id="result-figures">Result figures</h2><p>Plots produced by the experiment scripts in this folder, referenced from the full report.</p><div class="figs"><figure class="fig-card"><img src="figure_concept.png" alt="Concept" loading="lazy"><figcaption>Concept</figcaption></figure><figure class="fig-card"><img src="figure_intersectional.png" alt="Intersectional" loading="lazy"><figcaption>Intersectional</figcaption></figure><figure class="fig-card"><img src="figure_intersectional_repair.png" alt="Intersectional repair" loading="lazy"><figcaption>Intersectional repair</figcaption></figure><figure class="fig-card"><img src="figure_real_shift.png" alt="Real shift" loading="lazy"><figcaption>Real shift</figcaption></figure><figure class="fig-card"><img src="figure_shift.png" alt="Shift" loading="lazy"><figcaption>Shift</figcaption></figure></div></div><footer><div class="container">
+  Nine research projects &middot; built as static pages from each project's README.
+</div></footer>
+</body>
+</html>
